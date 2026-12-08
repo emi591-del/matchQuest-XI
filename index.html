@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Matematika Kelas XI - Barisan & Deret | Ibu Emi, S.Pd., Gr.</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome untuk Ikon Game & UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- SheetJS untuk Ekspor Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- jsPDF & jsPDF-AutoTable untuk Ekspor PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            accent: {
+              yellow: '#facc15',
+              orange: '#fb923c',
+              green: '#22c55e',
+              pink: '#ec4899',
+              purple: '#8b5cf6'
+            }
+          },
+          animation: {
+            'bounce-slow': 'bounce 2.5s infinite',
+            'float': 'float 3s ease-in-out infinite',
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.85)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Tombol 3D Gaya Game */
+    .btn-game {
+      transition: all 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-game:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-game:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+    /* Kartu tema game */
+    .theme-card {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .theme-card:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+    .theme-card.selected {
+      ring-width: 4px;
+      transform: translateY(-4px) scale(1.03);
+    }
+    /* Canvas Game Responsif */
+    #gameCanvas {
+      width: 100%;
+      height: 230px;
+      border-radius: 1rem;
+      display: block;
+    }
+    @media (min-width: 768px) {
+      #gameCanvas {
+        height: 260px;
+      }
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- Toast / Notifikasi Kustom (Pengganti alert) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- HEADER / NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Logo & Judul -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('home')">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-shapes text-lg sm:text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold text-slate-800 leading-tight">MathQuest <span class="text-blue-600">XI</span></h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500">Barisan & Deret • Kurikulum Merdeka</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Audio (SFX & TTS) + Navigasi Cepat -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <!-- Toggle Efek Suara (SFX) -->
+        <button id="btnToggleSfx" onclick="toggleSfx()" title="Aktifkan/Matikan Efek Suara Game"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200 transition">
+          <i id="iconSfx" class="fa-solid fa-volume-high"></i>
+          <span class="hidden sm:inline">Efek Suara:</span>
+          <span id="labelSfx">ON</span>
+        </button>
+
+        <!-- Toggle Narasi Suara (TTS) -->
+        <button id="btnToggleTts" onclick="toggleTts()" title="Aktifkan/Matikan Narasi Pembaca Soal"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 text-sky-700 border border-sky-300 hover:bg-sky-200 transition">
+          <i id="iconTts" class="fa-solid fa-headset"></i>
+          <span class="hidden sm:inline">Narasi Soal:</span>
+          <span id="labelTts">ON</span>
+        </button>
+
+        <!-- Tombol Materi -->
+        <button onclick="openMateriModal()"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-900 hover:bg-amber-300 btn-game">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Materi</span>
+        </button>
+
+        <!-- Tombol Dasbor Guru -->
+        <button onclick="switchView('dashboard')"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-500 btn-game">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <span class="hidden md:inline">Dasbor Guru</span>
+          <span class="md:hidden">Guru</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: BERANDA / HALAMAN AWAL                            -->
+    <!-- ========================================================= -->
+    <section id="viewHome" class="space-y-6 animate-pop">
+      
+      <!-- Banner Sambutan & Profil Guru -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-2 border-sky-100 relative overflow-hidden">
+        <!-- Dekorasi Latar -->
+        <div class="absolute -top-12 -right-12 w-44 h-44 bg-amber-200/40 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-44 h-44 bg-sky-200/50 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+          <!-- Kartu Profil Guru Mata Pelajaran -->
+          <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-center text-center bg-gradient-to-br from-rose-50 via-amber-50 to-sky-50 p-5 rounded-3xl border-2 border-amber-200 shadow-inner">
+            <div class="relative mb-3 sm:mb-0 sm:mr-5 lg:mr-0 lg:mb-3">
+              <div class="w-28 h-32 sm:w-32 sm:h-36 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-red-600 mx-auto">
+                <img 
+                  src="emi foto fix 1.jpg" 
+                  alt="Foto Profil Guru Emi, S.Pd., Gr." 
+                  class="w-full h-full object-cover object-top"
+                  onerror="this.onerror=null; this.src='https://placehold.co/300x360/dc2626/ffffff?text=Ibu+Emi,+S.Pd.,+Gr.';"
+                />
+              </div>
+              <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full shadow whitespace-nowrap">
+                <i class="fa-solid fa-star text-amber-200 mr-1"></i>Guru Matematika
+              </span>
+            </div>
+
+            <div class="sm:text-left lg:text-center">
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Emi, S.Pd., Gr.</h2>
+              <p class="text-xs sm:text-sm font-semibold text-blue-600 mb-2">Mata Pelajaran Matematika • SMA Kelas XI</p>
+              <div class="bg-white/90 rounded-2xl p-3 text-xs sm:text-sm text-slate-600 italic border border-amber-200/80 shadow-sm">
+                "Halo anak-anak hebat Kelas XI! Mari taklukkan tantangan <strong>Barisan dan Deret</strong> sambil berpetualang seru. Jangan takut salah, setiap langkah adalah proses menuju juara!"
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Identitas Murid & Pengaturan Kuis -->
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700 mb-2">
+                <i class="fa-solid fa-rocket"></i> SIAP BERPETUALANG?
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Lengkapi Data Petualangmu</h2>
+              <p class="text-sm text-slate-500">Isi nama, kelas, dan pilih dunia permainan favoritmu sebelum memulai kuis.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Input Nama Lengkap -->
+              <div>
+                <label for="inputStudentName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  <i class="fa-solid fa-user-astronaut text-blue-500 mr-1"></i> Nama Lengkap Murid
+                </label>
+                <input type="text" id="inputStudentName" placeholder="Contoh: Andi Pratama"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none font-semibold text-slate-800 bg-slate-50/50 transition" />
+              </div>
+
+              <!-- Input / Pilihan Kelas XI -->
+              <div>
+                <label for="inputStudentClass" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  <i class="fa-solid fa-school text-emerald-500 mr-1"></i> Kelas (Jenjang SMA XI)
+                </label>
+                <div class="relative">
+                  <select id="inputStudentClass"
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none font-semibold text-slate-800 bg-slate-50/50 transition appearance-none">
+                    <option value="">-- Pilih Kelas XI --</option>
+                    <option value="XI IPA 1">XI IPA 1</option>
+                    <option value="XI IPA 2">XI IPA 2</option>
+                    <option value="XI IPA 3">XI IPA 3</option>
+                    <option value="XI IPS 1">XI IPS 1</option>
+                    <option value="XI IPS 2">XI IPS 2</option>
+                    <option value="XI IPS 3">XI IPS 3</option>
+                    <option value="XI Merdeka A">XI Merdeka A</option>
+                    <option value="XI Merdeka B">XI Merdeka B</option>
+                    <option value="XI Merdeka C">XI Merdeka C</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pilihan Mode Kesulitan Otomatis -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                <i class="fa-solid fa-gauge-high text-purple-500 mr-1"></i> Tingkat Kesulitan (Otomatis Sesuai Jenjang Kelas XI)
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="selectDifficulty('adaptive')" id="diff-adaptive"
+                  class="diff-btn p-3 rounded-2xl border-2 border-purple-500 bg-purple-50 text-left transition flex items-center gap-2.5 shadow-sm">
+                  <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-purple-900">Adaptif Otomatis</div>
+                    <div class="text-[11px] text-purple-700 leading-tight">Naik level otomatis saat benar beruntun</div>
+                  </div>
+                </button>
+
+                <button type="button" onclick="selectDifficulty('easy')" id="diff-easy"
+                  class="diff-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-seedling"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">Dasar (Level 1)</div>
+                    <div class="text-[11px] text-slate-500 leading-tight">Konsep dasar Aritmetika & Geometri</div>
+                  </div>
+                </button>
+
+                <button type="button" onclick="selectDifficulty('hard')" id="diff-hard"
+                  class="diff-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 text-left transition flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-fire"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">HOTS (Level 3)</div>
+                    <div class="text-[11px] text-slate-500 leading-tight">Deret Tak Hingga & Soal Cerita Aplikasi</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tombol Baca Materi Singkat sebelum main -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button type="button" onclick="openMateriModal()"
+                class="inline-flex items-center gap-2 text-sm font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 px-4 py-2.5 rounded-2xl border border-amber-300 transition">
+                <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                <span>Baca Rangkuman Rumus Barisan & Deret Dulu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan 5 Kategori Permainan Petualangan -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-2 border-sky-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-800">
+              <i class="fa-solid fa-gamepad text-pink-500 mr-2"></i>Pilih Dunia Petualanganmu!
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500">Setiap jawaban benar akan menggerakkan karaktermu menuju garis finis!</p>
+          </div>
+          <span id="selectedThemeBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 self-start">
+            <i class="fa-solid fa-check-circle text-sky-600"></i> Terpilih: Roblox Obby Tower
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- 1. Roblox -->
+          <div onclick="selectTheme('roblox')" id="theme-roblox"
+            class="theme-card selected cursor-pointer rounded-3xl p-4 bg-gradient-to-b from-sky-500 to-blue-700 text-white shadow-lg ring-amber-400 relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl mb-3 shadow-inner">
+              <i class="fa-solid fa-cubes"></i>
+            </div>
+            <h4 class="font-display text-lg font-bold leading-tight">Roblox Obby</h4>
+            <p class="text-xs text-sky-100 mt-1">Panjat menara parkour balok warna-warni hingga ke puncak!</p>
+            <span class="mt-3 inline-block text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-1 rounded-full">Parkour Tower</span>
+          </div>
+
+          <!-- 2. Minecraft -->
+          <div onclick="selectTheme('minecraft')" id="theme-minecraft"
+            class="theme-card cursor-pointer rounded-3xl p-4 bg-gradient-to-b from-emerald-600 to-stone-800 text-white shadow-lg ring-amber-400 relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl mb-3 shadow-inner">
+              <i class="fa-solid fa-gem text-cyan-300"></i>
+            </div>
+            <h4 class="font-display text-lg font-bold leading-tight">Minecraft Mine</h4>
+            <p class="text-xs text-emerald-100 mt-1">Gali tambang bawah tanah dan kumpulkan blok Berlian langka!</p>
+            <span class="mt-3 inline-block text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-1 rounded-full">Tambang Berlian</span>
+          </div>
+
+          <!-- 3. Tarik Tambang -->
+          <div onclick="selectTheme('tugofwar')" id="theme-tugofwar"
+            class="theme-card cursor-pointer rounded-3xl p-4 bg-gradient-to-b from-orange-500 to-red-600 text-white shadow-lg ring-amber-400 relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl mb-3 shadow-inner">
+              <i class="fa-solid fa-people-pulling"></i>
+            </div>
+            <h4 class="font-display text-lg font-bold leading-tight">Tarik Tambang</h4>
+            <p class="text-xs text-orange-100 mt-1">Adu kekuatan tim! Jawab benar untuk menarik lawan melewati garis!</p>
+            <span class="mt-3 inline-block text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-1 rounded-full">Lomba 17-an</span>
+          </div>
+
+          <!-- 4. Panjat Pinang -->
+          <div onclick="selectTheme('panjatpinang')" id="theme-panjatpinang"
+            class="theme-card cursor-pointer rounded-3xl p-4 bg-gradient-to-b from-amber-500 to-yellow-700 text-white shadow-lg ring-amber-400 relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl mb-3 shadow-inner">
+              <i class="fa-solid fa-trophy text-yellow-200"></i>
+            </div>
+            <h4 class="font-display text-lg font-bold leading-tight">Panjat Pinang</h4>
+            <p class="text-xs text-amber-100 mt-1">Panjat batang pinang licin menuju roda hadiah di puncak langit!</p>
+            <span class="mt-3 inline-block text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-1 rounded-full">Tradisional Seru</span>
+          </div>
+
+          <!-- 5. Super Mario -->
+          <div onclick="selectTheme('mario')" id="theme-mario"
+            class="theme-card cursor-pointer rounded-3xl p-4 bg-gradient-to-b from-rose-500 to-indigo-700 text-white shadow-lg ring-amber-400 relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl mb-3 shadow-inner">
+              <i class="fa-solid fa-coins text-yellow-300"></i>
+            </div>
+            <h4 class="font-display text-lg font-bold leading-tight">Super Mario</h4>
+            <p class="text-xs text-rose-100 mt-1">Lompati pipa hijau, sundul blok tanda tanya, dan raih bendera kastil!</p>
+            <span class="mt-3 inline-block text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-1 rounded-full">Petualangan Klasik</span>
+          </div>
+        </div>
+
+        <!-- Tombol Mulai Petualangan Besar -->
+        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="startQuizGame()"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-display text-xl font-bold tracking-wide btn-game flex items-center justify-center gap-3 shadow-emerald-200">
+            <i class="fa-solid fa-play text-lg"></i>
+            <span>MULAI PETUALANGAN KUIS SEKARANG!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ARENA PERMAINAN & KUIS INTERAKTIF                 -->
+    <!-- ========================================================= -->
+    <section id="viewGame" class="hidden space-y-5 animate-pop">
+      
+      <!-- Bar Status Pemain -->
+      <div class="bg-white rounded-3xl p-4 shadow-md border-2 border-sky-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-display font-bold text-lg">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div>
+            <div class="font-bold text-slate-800 text-sm sm:text-base" id="hudStudentName">Nama Murid</div>
+            <div class="text-xs font-semibold text-slate-500">
+              <span id="hudStudentClass">Kelas XI</span> • <span id="hudThemeName" class="text-blue-600 font-bold">Roblox Obby</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistik Real-time dalam Game -->
+        <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+          <!-- Badge Level Kesulitan Adaptif -->
+          <div id="hudDifficultyBadge" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-800 text-xs font-extrabold flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i>
+            <span id="hudDifficultyText">Level: Sedang</span>
+          </div>
+
+          <!-- Progress Soal -->
+          <div class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold flex items-center gap-1.5">
+            <i class="fa-solid fa-flag-checkered text-amber-600"></i>
+            <span>Tantangan <span id="hudQuestionNum">1</span>/<span id="hudQuestionTotal">10</span></span>
+          </div>
+
+          <!-- Skor Sementara -->
+          <div class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-star text-yellow-200"></i>
+            <span>Skor: <span id="hudScore">0</span></span>
+          </div>
+
+          <!-- Tombol Keluar ke Beranda -->
+          <button onclick="confirmExitGame()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xs font-bold transition">
+            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Visualisasi Petualangan Interaktif (HTML5 Canvas) -->
+      <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-lg border-2 border-sky-200 relative">
+        <canvas id="gameCanvas"></canvas>
+        <!-- Petunjuk Status Aksi di atas Canvas -->
+        <div id="canvasActionBanner" class="mt-2.5 flex items-center justify-between text-xs font-bold text-slate-600 px-2">
+          <span id="canvasStatusText"><i class="fa-solid fa-compass text-blue-500 mr-1"></i> Selesaikan tantangan matematika di bawah untuk maju!</span>
+          <span class="text-emerald-600">Progres: <span id="hudProgressPercent">0%</span></span>
+        </div>
+      </div>
+
+      <!-- Kartu Soal & Pilihan Jawaban -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-2 border-indigo-100">
+        <!-- Header Soal: Kategori Topik & Tombol Narasi Suara -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="qTopicBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700">
+              Barisan Aritmetika
+            </span>
+            <span id="qAudioTypeBadge" class="hidden px-3 py-1 rounded-full text-xs font-extrabold bg-pink-100 text-pink-700 animate-pulse">
+              <i class="fa-solid fa-ear-listen mr-1"></i> Tantangan Dengarkan Lalu Jawab
+            </span>
+          </div>
+
+          <!-- Tombol Ulangi Narasi Suara Soal -->
+          <button onclick="speakCurrentQuestion()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold btn-game">
+            <i class="fa-solid fa-volume-high"></i>
+            <span>Bacakan Soal</span>
+          </button>
+        </div>
+
+        <!-- Teks Pertanyaan -->
+        <div id="questionText" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+          Memuat pertanyaan...
+        </div>
+
+        <!-- Kotak Pilihan Jawaban (Diacak setiap soal) -->
+        <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Opsi A, B, C, D akan dirender via JS -->
+        </div>
+
+        <!-- Panel Umpan Balik Edukatif (Muncul setelah murid menjawab) -->
+        <div id="feedbackBox" class="hidden mt-6 rounded-2xl p-5 border-2 animate-pop">
+          <div class="flex items-start gap-3.5">
+            <div id="feedbackIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 text-white shadow">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="flex-1">
+              <h4 id="feedbackTitle" class="font-display text-lg sm:text-xl font-bold mb-1">Luar Biasa! Jawabanmu Benar!</h4>
+              <p id="feedbackMessage" class="text-sm font-medium mb-3">Apresiasi...</p>
+              <div class="bg-white/80 rounded-xl p-3.5 border border-slate-200/80 text-xs sm:text-sm text-slate-700">
+                <div class="font-extrabold text-slate-800 mb-1"><i class="fa-solid fa-chalkboard text-blue-600 mr-1"></i> Pembahasan & Konsep Rumus:</div>
+                <div id="feedbackExplanation" class="leading-relaxed">Penjelasan langkah demi langkah...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex justify-end">
+            <button id="btnNextQuestion" onclick="nextQuestion()"
+              class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-display font-bold text-base btn-game flex items-center gap-2">
+              <span>Lanjutkan Petualangan</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: HASIL AKHIR & SERTIFIKAT PENYELESAIAN             -->
+    <!-- ========================================================= -->
+    <section id="viewResult" class="hidden max-w-3xl mx-auto animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border-4 border-amber-300 text-center relative overflow-hidden">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-900 flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg animate-bounce-slow">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+
+        <span id="resultSyncStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 mb-2">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Nilai Tersinkronisasi ke Dasbor Ibu Emi, S.Pd., Gr.
+        </span>
+
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-1">Petualangan Selesai!</h2>
+        <p id="resultSubtitle" class="text-sm sm:text-base text-slate-600 mb-6">Hebat sekali, <strong id="resName">Murid</strong> (<span id="resClass">XI</span>)!</p>
+
+        <!-- Kartu Skor Besar -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs font-bold text-sky-600 uppercase">Skor Akhir</div>
+            <div id="resScore" class="font-display text-3xl sm:text-4xl font-bold text-sky-700 mt-1">100</div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs font-bold text-emerald-600 uppercase">Benar</div>
+            <div id="resCorrect" class="font-display text-3xl sm:text-4xl font-bold text-emerald-700 mt-1">10/10</div>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs font-bold text-amber-600 uppercase">Predikat</div>
+            <div id="resPredicate" class="font-display text-lg sm:text-2xl font-bold text-amber-700 mt-2">Sangat Baik</div>
+          </div>
+        </div>
+
+        <!-- Pesan Motivasi Guru -->
+        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-2xl p-4 mb-7 text-left flex items-center gap-4">
+          <img src="emi foto fix 1.jpg" alt="Ibu Emi" class="w-14 h-16 rounded-xl object-cover object-top border-2 border-white shadow shrink-0 bg-red-600"
+            onerror="this.onerror=null; this.src='https://placehold.co/100x120/dc2626/ffffff?text=Emi';" />
+          <div>
+            <div class="text-xs font-extrabold text-indigo-700">Catatan Evaluasi dari Ibu Emi, S.Pd., Gr.:</div>
+            <p id="resTeacherNote" class="text-xs sm:text-sm text-slate-700 mt-0.5">
+              Pertahankan prestasimu! Kamu telah menguasai konsep Barisan dan Deret Kelas XI dengan sangat baik.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="startQuizGame()"
+            class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold btn-game flex items-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> Main Lagi (Soal Acak Baru)
+          </button>
+          <button onclick="switchView('home')"
+            class="px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-display font-bold btn-game flex items-center gap-2">
+            <i class="fa-solid fa-house"></i> Ganti Dunia Permainan
+          </button>
+          <button onclick="switchView('dashboard')"
+            class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold btn-game flex items-center gap-2">
+            <i class="fa-solid fa-table-list"></i> Lihat Papan Nilai Kelas
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: DASBOR GURU REAL-TIME & EKSPOR LAPORAN            -->
+    <!-- ========================================================= -->
+    <section id="viewDashboard" class="hidden space-y-6 animate-pop">
+      
+      <!-- Header Dasbor Guru -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-xl border-2 border-indigo-100">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div class="flex items-center gap-4">
+            <img src="emi foto fix 1.jpg" alt="Emi, S.Pd., Gr."
+              class="w-16 h-20 rounded-2xl object-cover object-top border-2 border-indigo-200 shadow bg-red-600"
+              onerror="this.onerror=null; this.src='https://placehold.co/120x140/dc2626/ffffff?text=Emi';" />
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700 mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> SINKRONISASI CLOUD REAL-TIME AKTIF
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Dasbor Rekap Nilai Murid</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Guru Mata Pelajaran: <strong class="text-slate-700">Emi, S.Pd., Gr.</strong> • Matematika SMA Kelas XI</p>
+            </div>
+          </div>
+
+          <!-- Tombol Ekspor Laporan (Excel, PDF, Word) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportToExcel()"
+              class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold btn-game flex items-center gap-2">
+              <i class="fa-solid fa-file-excel"></i> Unduh Excel
+            </button>
+            <button onclick="exportToPDF()"
+              class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold btn-game flex items-center gap-2">
+              <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+            </button>
+            <button onclick="exportToWord()"
+              class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold btn-game flex items-center gap-2">
+              <i class="fa-solid fa-file-word"></i> Unduh Word
+            </button>
+            <button onclick="switchView('home')"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">
+              <i class="fa-solid fa-arrow-left"></i> Beranda
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik Kelas -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-blue-600 uppercase">Total Peserta Kuis</div>
+            <div id="statTotalStudents" class="font-display text-2xl sm:text-3xl font-bold text-blue-900 mt-1">0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-emerald-600 uppercase">Rata-Rata Nilai</div>
+            <div id="statAvgScore" class="font-display text-2xl sm:text-3xl font-bold text-emerald-900 mt-1">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-amber-600 uppercase">Nilai Tertinggi</div>
+            <div id="statMaxScore" class="font-display text-2xl sm:text-3xl font-bold text-amber-900 mt-1">0</div>
+          </div>
+          <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+            <div class="text-xs font-bold text-purple-600 uppercase">Tuntas (KKM ≥ 75)</div>
+            <div id="statPassCount" class="font-display text-2xl sm:text-3xl font-bold text-purple-900 mt-1">0 Murid</div>
+          </div>
+        </div>
+
+        <!-- Filter Kelas & Pencarian -->
+        <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterClassSelect" onchange="renderDashboardTable()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 outline-none focus:border-indigo-500">
+              <option value="ALL">Semua Kelas XI</option>
+              <option value="XI IPA 1">XI IPA 1</option>
+              <option value="XI IPA 2">XI IPA 2</option>
+              <option value="XI IPA 3">XI IPA 3</option>
+              <option value="XI IPS 1">XI IPS 1</option>
+              <option value="XI IPS 2">XI IPS 2</option>
+              <option value="XI IPS 3">XI IPS 3</option>
+              <option value="XI Merdeka A">XI Merdeka A</option>
+              <option value="XI Merdeka B">XI Merdeka B</option>
+              <option value="XI Merdeka C">XI Merdeka C</option>
+            </select>
+
+            <input type="text" id="searchStudentInput" oninput="renderDashboardTable()" placeholder="Cari nama murid..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 bg-slate-50 outline-none focus:border-indigo-500" />
+          </div>
+
+          <div class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-indigo-500"></i>
+            <span>Data otomatis diperbarui saat murid di perangkat manapun menyelesaikan kuis.</span>
+          </div>
+        </div>
+
+        <!-- Tabel Rekap Nilai -->
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4">No</th>
+                <th class="py-3.5 px-4">Waktu Selesai</th>
+                <th class="py-3.5 px-4">Nama Murid</th>
+                <th class="py-3.5 px-4">Kelas</th>
+                <th class="py-3.5 px-4">Dunia Game</th>
+                <th class="py-3.5 px-4">Level</th>
+                <th class="py-3.5 px-4 text-center">Benar/Total</th>
+                <th class="py-3.5 px-4 text-center">Nilai</th>
+                <th class="py-3.5 px-4">Predikat</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tr>
+                <td colspan="9" class="py-8 text-center text-slate-400 font-medium">
+                  <i class="fa-solid fa-spinner fa-spin mr-2"></i> Menghubungkan ke database cloud...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL MATERI SINGKAT BARISAN DAN DERET (KELAS XI)         -->
+  <!-- ========================================================= -->
+  <div id="materiModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-amber-300 animate-pop">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 bg-gradient-to-r from-amber-400 to-yellow-300 rounded-t-[20px] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white text-amber-600 flex items-center justify-center text-xl shadow">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900">Materi Singkat: Barisan & Deret</h3>
+            <p class="text-xs font-bold text-slate-700">Matematika SMA Kelas XI • Disusun oleh Ibu Emi, S.Pd., Gr.</p>
+          </div>
+        </div>
+        <button onclick="closeMateriModal()" class="w-9 h-9 rounded-xl bg-white/80 hover:bg-white text-slate-800 font-bold flex items-center justify-center shadow">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Konten Materi (Bisa di-scroll) -->
+      <div class="p-5 sm:p-7 overflow-y-auto space-y-5 text-sm text-slate-700">
+        
+        <!-- 1. Barisan & Deret Aritmetika -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 sm:p-5">
+          <h4 class="font-display text-lg font-bold text-sky-800 mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-sky-600 text-white text-xs flex items-center justify-center">1</span>
+            Barisan dan Deret Aritmetika (Selisih / Beda Tetap)
+          </h4>
+          <p class="mb-3">Barisan aritmetika adalah barisan bilangan yang memiliki <strong>beda ($b$) tetap</strong> antara dua suku yang berurutan ($b = U_2 - U_1 = U_n - U_{n-1}$).</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div class="bg-white p-3.5 rounded-xl border border-sky-200 shadow-sm">
+              <div class="text-xs font-bold text-sky-600 uppercase">Rumus Suku ke-$n$ ($U_n$)</div>
+              <div class="text-base font-extrabold text-slate-900 mt-1">Uₙ = a + (n - 1)b</div>
+              <div class="text-xs text-slate-500 mt-1">$a$ = suku pertama, $b$ = beda, $n$ = banyak suku</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-sky-200 shadow-sm">
+              <div class="text-xs font-bold text-sky-600 uppercase">Rumus Jumlah $n$ Suku Pertama ($S_n$)</div>
+              <div class="text-base font-extrabold text-slate-900 mt-1">Sₙ = ½n (2a + (n - 1)b) = ½n (a + Uₙ)</div>
+              <div class="text-xs text-slate-500 mt-1">Suku tengah: $U_t = \frac{1}{2}(a + U_n)$</div>
+            </div>
+          </div>
+          <div class="bg-sky-100/70 p-3 rounded-xl text-xs">
+            <strong>Contoh Singkat:</strong> Diketahui barisan $3, 7, 11, 15, \dots$ maka $a = 3$ dan $b = 7 - 3 = 4$. Suku ke-10 adalah $U_{10} = 3 + (10-1)(4) = 3 + 36 = \mathbf{39}$.
+          </div>
+        </div>
+
+        <!-- 2. Barisan & Deret Geometri -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5">
+          <h4 class="font-display text-lg font-bold text-emerald-800 mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs flex items-center justify-center">2</span>
+            Barisan dan Deret Geometri (Perbandingan / Rasio Tetap)
+          </h4>
+          <p class="mb-3">Barisan geometri adalah barisan bilangan yang memiliki <strong>rasio ($r$) tetap</strong> antara dua suku berurutan ($r = \frac{U_2}{U_1} = \frac{U_n}{U_{n-1}}$).</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm">
+              <div class="text-xs font-bold text-emerald-600 uppercase">Rumus Suku ke-$n$ ($U_n$)</div>
+              <div class="text-base font-extrabold text-slate-900 mt-1">Uₙ = a · rⁿ⁻¹</div>
+              <div class="text-xs text-slate-500 mt-1">$a$ = suku pertama, $r$ = rasio pengali</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm">
+              <div class="text-xs font-bold text-emerald-600 uppercase">Rumus Jumlah $n$ Suku Pertama ($S_n$)</div>
+              <div class="text-base font-extrabold text-slate-900 mt-1">Sₙ = a(rⁿ - 1) / (r - 1) &nbsp;(untuk r > 1)</div>
+              <div class="text-xs text-slate-500 mt-1">Jika $r < 1$, gunakan $S_n = \frac{a(1 - r^n)}{1 - r}$</div>
+            </div>
+          </div>
+          <div class="bg-emerald-100/70 p-3 rounded-xl text-xs">
+            <strong>Contoh Singkat:</strong> Barisan $2, 6, 18, 54, \dots$ memiliki $a = 2$ dan $r = \frac{6}{2} = 3$. Suku ke-5 adalah $U_5 = 2 \cdot 3^{5-1} = 2 \cdot 81 = \mathbf{162}$.
+          </div>
+        </div>
+
+        <!-- 3. Deret Geometri Tak Hingga -->
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 sm:p-5">
+          <h4 class="font-display text-lg font-bold text-purple-800 mb-2 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-purple-600 text-white text-xs flex items-center justify-center">3</span>
+            Deret Geometri Tak Hingga ($S_\infty$)
+          </h4>
+          <p class="mb-2">Deret geometri tak hingga konvergen jika syarat rasio memenuhi <strong>$-1 < r < 1$</strong> (atau $|r| < 1$).</p>
+          <div class="bg-white p-3.5 rounded-xl border border-purple-200 shadow-sm mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-purple-600 uppercase">Rumus Jumlah Tak Hingga</div>
+              <div class="text-lg font-extrabold text-slate-900">S∞ = a / (1 - r)</div>
+            </div>
+            <div class="text-xs text-slate-600 bg-purple-50 p-2.5 rounded-lg">
+              <strong>Contoh:</strong> Deret $12 + 6 + 3 + \dots$ ($a=12, r=\frac{1}{2}$)<br/>
+              Maka $S_\infty = \frac{12}{1 - 0,5} = \frac{12}{0,5} = \mathbf{24}$.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 rounded-b-[20px] flex items-center justify-between">
+        <button onclick="readMateriSummary()" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold flex items-center gap-2">
+          <i class="fa-solid fa-volume-high"></i> Dengarkan Ringkasan Suara
+        </button>
+        <button onclick="closeMateriModal()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-sm btn-game">
+          Saya Paham, Siap Bermain!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KELUAR GAME (Pengganti confirm()) -->
+  <div id="exitConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-200 text-center animate-pop">
+      <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="font-display text-xl font-bold text-slate-800 mb-1">Keluar dari Petualangan?</h3>
+      <p class="text-sm text-slate-600 mb-5">Progres kuis saat ini belum selesai dan nilaimu belum dikirim ke Dasbor Ibu Emi.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="closeExitModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          Lanjut Bermain
+        </button>
+        <button onclick="forceExitGame()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm btn-game">
+          Ya, Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPT UTAMA (FIREBASE CLOUD SYNC, AUDIO, GAME & BANK SOAL) -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Inisialisasi Konfigurasi Firebase dari Environment
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'mathquest-xi-emi';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudRecords = [];
+
+    async function initCloudDatabase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          console.warn("Konfigurasi cloud tidak ditemukan, beralih ke mode sesi lokal.");
+          renderDashboardTable();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth sebelum query
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            subscribeToQuizScores();
+          }
+        });
+      } catch (err) {
+        console.error("Gagal inisialisasi cloud:", err);
+        renderDashboardTable();
+      }
+    }
+
+    // RULE 1 & RULE 2: Path publik standar tanpa query kompleks
+    function subscribeToQuizScores() {
+      if (!db || !currentUser) return;
+      const scoresRef = collection(db, 'artifacts', appId, 'public', 'data', 'quiz_scores_xi');
+      
+      onSnapshot(scoresRef, (snapshot) => {
+        const items = [];
+        snapshot.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        // Urutkan berdasarkan waktu terbaru di memori JavaScript
+        items.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+        cloudRecords = items;
+        window.allQuizRecords = cloudRecords;
+        renderDashboardTable();
+      }, (error) => {
+        console.error("Error listener Firestore:", error);
+      });
+    }
+
+    // Simpan Hasil Kuis ke Cloud Firestore
+    window.saveScoreToCloud = async function(recordData) {
+      // Tambahkan juga ke memori lokal agar langsung tampil instan
+      window.allQuizRecords = [recordData, ...(window.allQuizRecords || [])];
+      renderDashboardTable();
+
+      if (!db || !currentUser) return false;
+      try {
+        const scoresRef = collection(db, 'artifacts', appId, 'public', 'data', 'quiz_scores_xi');
+        await addDoc(scoresRef, {
+          ...recordData,
+          uid: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+        return true;
+      } catch (err) {
+        console.error("Gagal menyimpan nilai ke cloud:", err);
+        return false;
+      }
+    };
+
+    initCloudDatabase();
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. STATE GLOBAL APLIKASI
+    // =========================================================================
+    window.allQuizRecords = [];
+    let sfxEnabled = true;
+    let ttsEnabled = true;
+
+    let studentState = {
+      name: '',
+      className: '',
+      theme: 'roblox',
+      difficultyMode: 'adaptive', // 'adaptive', 'easy', 'hard'
+      currentLevel: 2, // 1 = Dasar, 2 = Sedang, 3 = HOTS
+      streakCorrect: 0,
+      score: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      currentIndex: 0,
+      totalQuestions: 10,
+      questionsQueue: [],
+      isAnswered: false,
+      animProgress: 0, // 0.0 sampai 1.0 untuk animasi karakter di canvas
+      targetProgress: 0,
+      actionBounce: 0
+    };
+
+    const THEME_META = {
+      roblox: { name: 'Roblox Obby Tower', color: '#2563eb' },
+      minecraft: { name: 'Minecraft Tambang Berlian', color: '#059669' },
+      tugofwar: { name: 'Tarik Tambang Merdeka', color: '#ea580c' },
+      panjatpinang: { name: 'Panjat Pinang Juara', color: '#d97706' },
+      mario: { name: 'Super Mario Kerajaan Jamur', color: '#e11d48' }
+    };
+
+    // =========================================================================
+    // 2. BANK SOAL MATEMATIKA SMA KELAS XI (BARISAN & DERET)
+    // =========================================================================
+    const QUESTION_BANK = [
+      // --- LEVEL 1: DASAR (KONSEP ARITMETIKA & GEOMETRI) ---
+      {
+        id: 'q1',
+        level: 1,
+        topic: 'Barisan Aritmetika',
+        isAudioQuestion: false,
+        question: 'Diketahui barisan aritmetika: 4, 9, 14, 19, ... Berapakah suku ke-12 dari barisan tersebut?',
+        speechText: 'Diketahui barisan aritmetika: 4, 9, 14, 19, dan seterusnya. Berapakah suku ke-12 dari barisan tersebut?',
+        correct: '59',
+        distractors: ['54', '64', '49'],
+        explanation: 'Diketahui suku pertama a = 4 dan beda b = 9 - 4 = 5. Menggunakan rumus Uₙ = a + (n - 1)b, maka U₁₂ = 4 + (12 - 1) × 5 = 4 + 55 = 59.'
+      },
+      {
+        id: 'q2',
+        level: 1,
+        topic: 'Barisan Geometri',
+        isAudioQuestion: false,
+        question: 'Suku ke-6 dari barisan geometri 3, 6, 12, 24, ... adalah ...',
+        speechText: 'Suku ke-6 dari barisan geometri 3, 6, 12, 24, dan seterusnya adalah?',
+        correct: '96',
+        distractors: ['48', '192', '72'],
+        explanation: 'Suku pertama a = 3 dan rasio r = 6 / 3 = 2. Menggunakan rumus Uₙ = a · rⁿ⁻¹, diperoleh U₆ = 3 × 2⁵ = 3 × 32 = 96.'
+      },
+      {
+        id: 'q3',
+        level: 1,
+        topic: 'Deret Aritmetika',
+        isAudioQuestion: false,
+        question: 'Jumlah 10 suku pertama dari deret aritmetika 2 + 5 + 8 + 11 + ... adalah ...',
+        speechText: 'Jumlah 10 suku pertama dari deret aritmetika 2 tambah 5 tambah 8 tambah 11 dan seterusnya adalah?',
+        correct: '155',
+        distractors: ['145', '160', '135'],
+        explanation: 'Diketahui a = 2, b = 3, dan n = 10. Rumus Sₙ = n/2 × (2a + (n - 1)b). Maka S₁₀ = 10/2 × (2(2) + 9(3)) = 5 × (4 + 27) = 5 × 31 = 155.'
+      },
+      {
+        id: 'q4',
+        level: 1,
+        topic: 'Beda Barisan Aritmetika',
+        isAudioQuestion: false,
+        question: 'Suatu barisan aritmetika memiliki suku pertama 15 dan suku ke-7 adalah 39. Beda (b) barisan tersebut adalah ...',
+        speechText: 'Suatu barisan aritmetika memiliki suku pertama 15 dan suku ke-7 adalah 39. Berapakah beda barisan tersebut?',
+        correct: '4',
+        distractors: ['3', '5', '6'],
+        explanation: 'U₇ = a + 6b → 39 = 15 + 6b → 6b = 39 - 15 = 24 → b = 24 / 6 = 4.'
+      },
+      {
+        id: 'q5',
+        level: 1,
+        topic: 'Rasio Barisan Geometri',
+        isAudioQuestion: true,
+        question: '🎧 [Soal Dengarkan] Simak baik-baik narasi soal yang dibacakan: Jika suku pertama barisan geometri adalah 5 dan suku ke-4 adalah 40, berapakah rasio barisan tersebut?',
+        speechText: 'Dengarkan baik-baik. Jika suku pertama suatu barisan geometri adalah 5, dan suku ke-4 adalah 40, berapakah rasio barisan tersebut?',
+        correct: '2',
+        distractors: ['3', '4', '8'],
+        explanation: 'Diketahui a = 5 dan U₄ = a · r³ = 40. Maka 5 · r³ = 40 → r³ = 8 → r = 2.'
+      },
+      {
+        id: 'q6',
+        level: 1,
+        topic: 'Deret Geometri',
+        isAudioQuestion: false,
+        question: 'Jumlah 5 suku pertama deret geometri 1 + 3 + 9 + 27 + ... adalah ...',
+        speechText: 'Jumlah 5 suku pertama deret geometri 1 tambah 3 tambah 9 tambah 27 dan seterusnya adalah?',
+        correct: '121',
+        distractors: ['81', '120', '243'],
+        explanation: 'Diketahui a = 1, r = 3, n = 5. Rumus Sₙ = a(rⁿ - 1)/(r - 1) → S₅ = 1(3⁵ - 1)/(3 - 1) = (243 - 1)/2 = 242/2 = 121.'
+      },
+
+      // --- LEVEL 2: SEDANG / MENENGAH ---
+      {
+        id: 'q7',
+        level: 2,
+        topic: 'Suku ke-n Aritmetika',
+        isAudioQuestion: false,
+        question: 'Diketahui barisan aritmetika dengan U₃ = 11 dan U₈ = 31. Nilai dari suku ke-15 (U₁₅) adalah ...',
+        speechText: 'Diketahui barisan aritmetika dengan suku ke-3 sama dengan 11 dan suku ke-8 sama dengan 31. Nilai dari suku ke-15 adalah?',
+        correct: '59',
+        distractors: ['55', '63', '51'],
+        explanation: 'Selisih suku: b = (U₈ - U₃)/(8 - 3) = (31 - 11)/5 = 20/5 = 4. Lalu U₃ = a + 2b → 11 = a + 8 → a = 3. Maka U₁₅ = 3 + 14(4) = 3 + 56 = 59.'
+      },
+      {
+        id: 'q8',
+        level: 2,
+        topic: 'Deret Geometri Tak Hingga',
+        isAudioQuestion: false,
+        question: 'Jumlah deret geometri tak hingga: 18 + 6 + 2 + ⅔ + ... adalah ...',
+        speechText: 'Jumlah deret geometri tak hingga 18 tambah 6 tambah 2 tambah 2 per 3 dan seterusnya adalah?',
+        correct: '27',
+        distractors: ['24', '36', '30'],
+        explanation: 'Diketahui a = 18 dan rasio r = 6 / 18 = 1/3. Menggunakan rumus S∞ = a / (1 - r), diperoleh S∞ = 18 / (1 - 1/3) = 18 / (2/3) = 18 × 3/2 = 27.'
+      },
+      {
+        id: 'q9',
+        level: 2,
+        topic: 'Aplikasi Aritmetika (Gedung Pertunjukan)',
+        isAudioQuestion: true,
+        question: '🎧 [Soal Dengarkan] Dalam suatu gedung pertunjukan terdapat 15 kursi pada baris pertama. Setiap baris berikutnya memuat 4 kursi lebih banyak dari baris di depannya. Berapa banyak kursi pada baris ke-10?',
+        speechText: 'Dengarkan soal cerita berikut. Dalam suatu gedung pertunjukan terdapat 15 kursi pada baris pertama. Setiap baris berikutnya memuat 4 kursi lebih banyak dari baris di depannya. Berapa banyak kursi pada baris ke-10?',
+        correct: '51 kursi',
+        distractors: ['55 kursi', '47 kursi', '60 kursi'],
+        explanation: 'Ini adalah barisan aritmetika dengan a = 15 dan b = 4. Banyak kursi baris ke-10 adalah U₁₀ = 15 + (10 - 1) × 4 = 15 + 36 = 51 kursi.'
+      },
+      {
+        id: 'q10',
+        level: 2,
+        topic: 'Suku Tengah Aritmetika',
+        isAudioQuestion: false,
+        question: 'Diketahui barisan aritmetika 5, 9, 13, ..., 101. Suku tengah dari barisan tersebut adalah ...',
+        speechText: 'Diketahui barisan aritmetika 5, 9, 13, hingga 101. Berapakah suku tengah dari barisan tersebut?',
+        correct: '53',
+        distractors: ['49', '57', '51'],
+        explanation: 'Rumus suku tengah barisan aritmetika adalah Uₜ = ½(a + Uₙ). Maka Uₜ = ½(5 + 101) = ½(106) = 53.'
+      },
+      {
+        id: 'q11',
+        level: 2,
+        topic: 'Sisipan Barisan Aritmetika',
+        isAudioQuestion: false,
+        question: 'Di antara bilangan 8 dan 44 disisipkan 5 buah bilangan sehingga membentuk barisan aritmetika baru. Beda barisan baru tersebut adalah ...',
+        speechText: 'Di antara bilangan 8 dan 44 disisipkan 5 buah bilangan sehingga membentuk barisan aritmetika baru. Beda barisan baru tersebut adalah?',
+        correct: '6',
+        distractors: ['5', '7', '9'],
+        explanation: 'Rumus beda baru setelah sisipan k bilangan: b\' = (y - x) / (k + 1) = (44 - 8) / (5 + 1) = 36 / 6 = 6.'
+      },
+      {
+        id: 'q12',
+        level: 2,
+        topic: 'Barisan Geometri',
+        isAudioQuestion: false,
+        question: 'Diketahui barisan geometri dengan U₂ = 6 dan U₅ = 48. Suku pertama (a) barisan tersebut adalah ...',
+        speechText: 'Diketahui barisan geometri dengan suku ke-2 adalah 6 dan suku ke-5 adalah 48. Suku pertama barisan tersebut adalah?',
+        correct: '3',
+        distractors: ['2', '4', '6'],
+        explanation: 'U₅ / U₂ = r³ → 48 / 6 = 8 → r³ = 8 → r = 2. Karena U₂ = a · r = 6, maka a · 2 = 6 → a = 3.'
+      },
+
+      // --- LEVEL 3: SULIT / HOTS & APLIKASI ---
+      {
+        id: 'q13',
+        level: 3,
+        topic: 'HOTS: Pantulan Bola (Deret Tak Hingga)',
+        isAudioQuestion: false,
+        question: 'Sebuah bola dijatuhkan dari ketinggian 10 meter dan memantul kembali dengan ketinggian ¾ kali tinggi sebelumnya. Panjang seluruh lintasan bola sampai berhenti adalah ...',
+        speechText: 'Sebuah bola dijatuhkan dari ketinggian 10 meter dan memantul kembali dengan ketinggian tiga per empat kali tinggi sebelumnya. Panjang seluruh lintasan bola sampai berhenti adalah?',
+        correct: '70 meter',
+        distractors: ['40 meter', '60 meter', '80 meter'],
+        explanation: 'Lintasan turun: S_turun = 10 / (1 - ¾) = 40 m. Lintasan naik dimulai dari pantulan pertama (7,5 m): S_naik = 7,5 / (1 - ¾) = 30 m. Total lintasan = 40 + 30 = 70 meter (atau rumus cepat: h × (q+p)/(q-p) = 10 × 7/1 = 70 m).'
+      },
+      {
+        id: 'q14',
+        level: 3,
+        topic: 'HOTS: Pertumbuhan Bakteri (Geometri)',
+        isAudioQuestion: true,
+        question: '🎧 [Soal Dengarkan] Suatu jenis bakteri membelah diri menjadi 2 setiap 20 menit. Jika pada pukul 08.00 terdapat 30 bakteri, berapa banyak bakteri pada pukul 10.00?',
+        speechText: 'Simak soal berikut. Suatu jenis bakteri membelah diri menjadi 2 setiap 20 menit. Jika pada pukul 08.00 terdapat 30 bakteri, berapa banyak bakteri pada pukul 10.00?',
+        correct: '1.920 bakteri',
+        distractors: ['960 bakteri', '3.840 bakteri', '640 bakteri'],
+        explanation: 'Dari pukul 08.00 ke 10.00 selang waktunya 2 jam = 120 menit. Banyak pembelahan n = 120 / 20 = 6 kali. Jumlah bakteri = a · rⁿ = 30 × 2⁶ = 30 × 64 = 1.920 bakteri.'
+      },
+      {
+        id: 'q15',
+        level: 3,
+        topic: 'HOTS: Aplikasi Tabungan (Deret Aritmetika)',
+        isAudioQuestion: false,
+        question: 'Rina menabung setiap bulan dengan kenaikan tetap. Bulan pertama ia menabung Rp50.000, bulan kedua Rp65.000, bulan ketiga Rp80.000, dan seterusnya. Total tabungan Rina selama 1 tahun (12 bulan) adalah ...',
+        speechText: 'Rina menabung setiap bulan dengan kenaikan tetap. Bulan pertama 50 ribu rupiah, bulan kedua 65 ribu rupiah, bulan ketiga 80 ribu rupiah. Total tabungan Rina selama 12 bulan adalah?',
+        correct: 'Rp1.590.000',
+        distractors: ['Rp1.440.000', 'Rp1.650.000', 'Rp1.380.000'],
+        explanation: 'Diketahui a = 50.000, b = 15.000, n = 12. S₁₂ = 12/2 × (2(50.000) + 11(15.000)) = 6 × (100.000 + 165.000) = 6 × 265.000 = Rp1.590.000.'
+      },
+      {
+        id: 'q16',
+        level: 3,
+        topic: 'HOTS: Hubungan Sₙ dan Uₙ',
+        isAudioQuestion: false,
+        question: 'Jumlah n suku pertama suatu deret aritmetika dirumuskan dengan Sₙ = 2n² + 3n. Nilai dari suku ke-8 (U₈) deret tersebut adalah ...',
+        speechText: 'Jumlah n suku pertama suatu deret aritmetika dirumuskan dengan S n sama dengan 2 n kuadrat tambah 3 n. Nilai dari suku ke-8 deret tersebut adalah?',
+        correct: '33',
+        distractors: ['35', '29', '37'],
+        explanation: 'Ingat sifat Uₙ = Sₙ - Sₙ₋₁. Maka U₈ = S₈ - S₇ = (2(64) + 3(8)) - (2(49) + 3(7)) = (128 + 24) - (98 + 21) = 152 - 119 = 33.'
+      },
+      {
+        id: 'q17',
+        level: 3,
+        topic: 'HOTS: Peluruhan Nilai Jual (Geometri)',
+        isAudioQuestion: false,
+        question: 'Harga beli sebuah sepeda motor adalah Rp20.000.000. Setiap tahun nilai jualnya menyusut 10% dari tahun sebelumnya. Berapa nilai jual motor tersebut setelah 2 tahun?',
+        speechText: 'Harga beli sebuah sepeda motor adalah 20 juta rupiah. Setiap tahun nilai jualnya menyusut 10 persen dari tahun sebelumnya. Berapa nilai jual motor tersebut setelah 2 tahun?',
+        correct: 'Rp16.200.000',
+        distractors: ['Rp16.000.000', 'Rp18.000.000', 'Rp14.580.000'],
+        explanation: 'Penyusutan 10% berarti rasio r = 1 - 0,10 = 0,9. Setelah 2 tahun: M₂ = 20.000.000 × (0,9)² = 20.000.000 × 0,81 = Rp16.200.000.'
+      },
+      {
+        id: 'q18',
+        level: 3,
+        topic: 'HOTS: Syarat Konvergensi Deret Tak Hingga',
+        isAudioQuestion: false,
+        question: 'Diketahui jumlah suatu deret geometri tak hingga adalah 24 dan suku pertamanya adalah 8. Rasio (r) deret tersebut adalah ...',
+        speechText: 'Diketahui jumlah suatu deret geometri tak hingga adalah 24 dan suku pertamanya adalah 8. Berapakah rasio deret tersebut?',
+        correct: '⅔',
+        distractors: ['⅓', '½', '¾'],
+        explanation: 'Gunakan rumus S∞ = a / (1 - r). Diketahui 24 = 8 / (1 - r) → 1 - r = 8 / 24 = 1/3 → r = 1 - 1/3 = 2/3.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. SISTEM AUDIO INTERAKTIF (WEB AUDIO SFX + BROWSER TTS)
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSoundEffect(type) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } 
+        else if (type === 'correct') {
+          // Nada koin / naik ceria (C5 - E5 - G5 - C6)
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.22, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.22);
+          });
+        } 
+        else if (type === 'wrong') {
+          // Nada lembut turun
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.3);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } 
+        else if (type === 'win') {
+          // Fanfare kemenangan
+          const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+          melody.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + times[i]);
+            gain.gain.setValueAtTime(0.25, now + times[i]);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + times[i]);
+            osc.stop(now + times[i] + 0.28);
+          });
+        }
+      } catch (e) {
+        console.warn("Audio SFX diblokir browser:", e);
+      }
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID';
+        utterance.rate = 0.98;
+        utterance.pitch = 1.05;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn("TTS tidak didukung:", e);
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('btnToggleSfx');
+      const icon = document.getElementById('iconSfx');
+      const label = document.getElementById('labelSfx');
+      if (sfxEnabled) {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200 transition';
+        icon.className = 'fa-solid fa-volume-high';
+        label.textContent = 'ON';
+        playSoundEffect('click');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500 border border-slate-300 hover:bg-slate-200 transition';
+        icon.className = 'fa-solid fa-volume-xmark';
+        label.textContent = 'OFF';
+      }
+    }
+
+    function toggleTts() {
+      ttsEnabled = !ttsEnabled;
+      const btn = document.getElementById('btnToggleTts');
+      const icon = document.getElementById('iconTts');
+      const label = document.getElementById('labelTts');
+      if (ttsEnabled) {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 text-sky-700 border border-sky-300 hover:bg-sky-200 transition';
+        icon.className = 'fa-solid fa-headset';
+        label.textContent = 'ON';
+        speakText('Narasi suara diaktifkan.');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500 border border-slate-300 hover:bg-slate-200 transition';
+        icon.className = 'fa-solid fa-microphone-slash';
+        label.textContent = 'OFF';
+        stopSpeech();
+      }
+    }
+
+    function speakCurrentQuestion() {
+      const q = studentState.questionsQueue[studentState.currentIndex];
+      if (!q) return;
+      const textToRead = q.speechText || q.question;
+      speakText(textToRead);
+    }
+
+    function readMateriSummary() {
+      const summary = "Rangkuman Barisan dan Deret Kelas Sebelas. Pertama, Barisan Aritmetika memiliki beda tetap, rumus suku ke n adalah a ditambah n kurang 1 dikali b. Kedua, Barisan Geometri memiliki rasio tetap, rumus suku ke n adalah a dikali r pangkat n kurang 1. Ketiga, Deret Geometri Tak Hingga dirumuskan dengan a dibagi 1 dikurang r.";
+      speakText(summary);
+    }
+
+    // =========================================================================
+    // 4. NAVIGASI & INTERAKSI UI
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-pop ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function switchView(viewName) {
+      playSoundEffect('click');
+      stopSpeech();
+      ['viewHome', 'viewGame', 'viewResult', 'viewDashboard'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (viewName === 'home') document.getElementById('viewHome').classList.remove('hidden');
+      if (viewName === 'game') {
+        document.getElementById('viewGame').classList.remove('hidden');
+        resizeGameCanvas();
+      }
+      if (viewName === 'result') document.getElementById('viewResult').classList.remove('hidden');
+      if (viewName === 'dashboard') {
+        document.getElementById('viewDashboard').classList.remove('hidden');
+        renderDashboardTable();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectTheme(themeKey) {
+      playSoundEffect('click');
+      studentState.theme = themeKey;
+      document.querySelectorAll('.theme-card').forEach(card => card.classList.remove('selected'));
+      const activeCard = document.getElementById('theme-' + themeKey);
+      if (activeCard) activeCard.classList.add('selected');
+      document.getElementById('selectedThemeBadge').innerHTML =
+        `<i class="fa-solid fa-check-circle text-sky-600"></i> Terpilih: ${THEME_META[themeKey].name}`;
+    }
+
+    function selectDifficulty(mode) {
+      playSoundEffect('click');
+      studentState.difficultyMode = mode;
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.classList.remove('border-purple-500', 'bg-purple-50', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        btn.classList.add('border-slate-200', 'bg-white');
+      });
+      const selectedBtn = document.getElementById('diff-' + mode);
+      if (mode === 'adaptive') selectedBtn.classList.add('border-purple-500', 'bg-purple-50');
+      if (mode === 'easy') selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+      if (mode === 'hard') selectedBtn.classList.add('border-rose-500', 'bg-rose-50');
+    }
+
+    function openMateriModal() {
+      playSoundEffect('click');
+      document.getElementById('materiModal').classList.remove('hidden');
+    }
+
+    function closeMateriModal() {
+      playSoundEffect('click');
+      stopSpeech();
+      document.getElementById('materiModal').classList.add('hidden');
+    }
+
+    function confirmExitGame() {
+      playSoundEffect('click');
+      document.getElementById('exitConfirmModal').classList.remove('hidden');
+    }
+
+    function closeExitModal() {
+      playSoundEffect('click');
+      document.getElementById('exitConfirmModal').classList.add('hidden');
+    }
+
+    function forceExitGame() {
+      closeExitModal();
+      switchView('home');
+    }
+
+    // =========================================================================
+    // 5. LOGIKA KUIS ADAPTIF & PENGACAKAN JAWABAN
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestionQueue(mode) {
+      const easyPool = shuffleArray(QUESTION_BANK.filter(q => q.level === 1));
+      const medPool = shuffleArray(QUESTION_BANK.filter(q => q.level === 2));
+      const hardPool = shuffleArray(QUESTION_BANK.filter(q => q.level === 3));
+
+      if (mode === 'easy') {
+        return [...easyPool, ...medPool.slice(0, 4)].slice(0, 10);
+      } else if (mode === 'hard') {
+        return [...hardPool, ...medPool.slice(0, 4)].slice(0, 10);
+      } else {
+        // Mode Adaptif Otomatis: Mulai dari Dasar -> Menengah -> HOTS
+        return [
+          ...easyPool.slice(0, 3),
+          ...medPool.slice(0, 4),
+          ...hardPool.slice(0, 3)
+        ];
+      }
+    }
+
+    function startQuizGame() {
+      const nameInput = document.getElementById('inputStudentName').value.trim();
+      const classInput = document.getElementById('inputStudentClass').value;
+
+      if (!nameInput) {
+        showToast('Silakan isi Nama Lengkap kamu terlebih dahulu!', 'warning');
+        document.getElementById('inputStudentName').focus();
+        return;
+      }
+      if (!classInput) {
+        showToast('Silakan pilih Kelas XI kamu terlebih dahulu!', 'warning');
+        document.getElementById('inputStudentClass').focus();
+        return;
+      }
+
+      playSoundEffect('click');
+
+      studentState.name = nameInput;
+      studentState.className = classInput;
+      studentState.score = 0;
+      studentState.correctCount = 0;
+      studentState.wrongCount = 0;
+      studentState.currentIndex = 0;
+      studentState.streakCorrect = 0;
+      studentState.currentLevel = studentState.difficultyMode === 'hard' ? 3 : (studentState.difficultyMode === 'easy' ? 1 : 1);
+      studentState.questionsQueue = buildQuestionQueue(studentState.difficultyMode);
+      studentState.totalQuestions = studentState.questionsQueue.length;
+      studentState.animProgress = 0;
+      studentState.targetProgress = 0;
+
+      // Update HUD
+      document.getElementById('hudStudentName').textContent = studentState.name;
+      document.getElementById('hudStudentClass').textContent = studentState.className;
+      document.getElementById('hudThemeName').textContent = THEME_META[studentState.theme].name;
+      document.getElementById('hudQuestionTotal').textContent = studentState.totalQuestions;
+
+      switchView('game');
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      studentState.isAnswered = false;
+      const q = studentState.questionsQueue[studentState.currentIndex];
+
+      // Update HUD
+      document.getElementById('hudQuestionNum').textContent = studentState.currentIndex + 1;
+      document.getElementById('hudScore').textContent = studentState.score;
+      const pct = Math.round((studentState.currentIndex / studentState.totalQuestions) * 100);
+      document.getElementById('hudProgressPercent').textContent = pct + '%';
+
+      // Update Badge Level
+      const levelNames = { 1: 'Level 1: Dasar', 2: 'Level 2: Menengah', 3: 'Level 3: HOTS' };
+      document.getElementById('hudDifficultyText').textContent = levelNames[q.level] || 'Level XI';
+
+      // Topik & Badge Audio
+      document.getElementById('qTopicBadge').textContent = q.topic;
+      const audioBadge = document.getElementById('qAudioTypeBadge');
+      if (q.isAudioQuestion) {
+        audioBadge.classList.remove('hidden');
+      } else {
+        audioBadge.classList.add('hidden');
+      }
+
+      // Teks Soal
+      document.getElementById('questionText').textContent = q.question;
+
+      // Sembunyikan kotak umpan balik
+      document.getElementById('feedbackBox').classList.add('hidden');
+
+      // Acak posisi jawaban benar & pengecoh pada kotak pilihan A, B, C, D
+      const allChoices = shuffleArray([q.correct, ...q.distractors]);
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      allChoices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-400 transition flex items-center gap-3.5 group';
+        btn.dataset.choice = choiceText;
+        btn.onclick = () => handleAnswerSelection(btn, choiceText, q);
+
+        btn.innerHTML = `
+          <span class="w-10 h-10 rounded-xl bg-white border-2 border-slate-200 group-hover:border-blue-500 group-hover:bg-blue-600 group-hover:text-white font-display font-bold text-slate-700 flex items-center justify-center shrink-0 transition">
+            ${letters[idx]}
+          </span>
+          <span class="font-bold text-sm sm:text-base text-slate-800">${choiceText}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Otomatis bacakan soal jika narasi suara aktif
+      setTimeout(() => {
+        speakCurrentQuestion();
+      }, 350);
+    }
+
+    function handleAnswerSelection(selectedBtn, chosenText, questionObj) {
+      if (studentState.isAnswered) return;
+      studentState.isAnswered = true;
+      stopSpeech();
+
+      const isCorrect = chosenText === questionObj.correct;
+      const allBtns = document.querySelectorAll('.option-btn');
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-blue-50', 'hover:border-blue-400');
+        if (btn.dataset.choice === questionObj.correct) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
+          btn.querySelector('span:first-child').className = 'w-10 h-10 rounded-xl bg-emerald-500 text-white font-display font-bold flex items-center justify-center shrink-0';
+        } else if (btn === selectedBtn && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+          btn.querySelector('span:first-child').className = 'w-10 h-10 rounded-xl bg-rose-500 text-white font-display font-bold flex items-center justify-center shrink-0';
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackMessage = document.getElementById('feedbackMessage');
+      const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300');
+
+      if (isCorrect) {
+        playSoundEffect('correct');
+        studentState.correctCount++;
+        studentState.streakCorrect++;
+        studentState.score += 10;
+
+        // Gerakkan karakter maju di Canvas
+        studentState.targetProgress = Math.min(1, studentState.correctCount / studentState.totalQuestions);
+        studentState.actionBounce = 1.0;
+
+        // Apresiasi Edukatif
+        const praises = [
+          `Hebat sekali, ${studentState.name}! Pemahamanmu tentang ${questionObj.topic} sangat tajam!`,
+          `Luar biasa! Jawabanmu tepat sasaran. Karaktermu melesat maju!`,
+          `Keren! Kamu berhasil menaklukkan tantangan ini dengan cermat!`
+        ];
+        const chosenPraise = praises[Math.floor(Math.random() * praises.length)];
+
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+        feedbackIcon.className = 'w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-2xl shrink-0 text-white shadow';
+        feedbackIcon.innerHTML = '<i class="fa-solid fa-star"></i>';
+        feedbackTitle.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800 mb-1';
+        feedbackTitle.textContent = 'Jawaban Benar! +10 Poin';
+        feedbackMessage.className = 'text-sm font-semibold text-emerald-700 mb-3';
+        feedbackMessage.textContent = chosenPraise;
+        feedbackExplanation.textContent = questionObj.explanation;
+
+        document.getElementById('canvasStatusText').innerHTML =
+          `<span class="text-emerald-600"><i class="fa-solid fa-bolt mr-1"></i> Mantap! Karaktermu melaju maju menuju garis akhir!</span>`;
+
+        speakText('Hebat! Jawabanmu benar.');
+      } else {
+        playSoundEffect('wrong');
+        studentState.wrongCount++;
+        studentState.streakCorrect = 0;
+
+        // Efek sedikit mundur pada tema tertentu (Tarik Tambang / Panjat Pinang)
+        if (studentState.theme === 'tugofwar' || studentState.theme === 'panjatpinang') {
+          studentState.targetProgress = Math.max(0, studentState.targetProgress - 0.05);
+        }
+
+        // Koreksi Membangun (Ramah & Edukatif)
+        feedbackBox.classList.add('bg-amber-50', 'border-amber-300');
+        feedbackIcon.className = 'w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-2xl shrink-0 text-white shadow';
+        feedbackIcon.innerHTML = '<i class="fa-solid fa-lightbulb"></i>';
+        feedbackTitle.className = 'font-display text-lg sm:text-xl font-bold text-amber-900 mb-1';
+        feedbackTitle.textContent = `Belum Tepat, Tetap Semangat ${studentState.name}!`;
+        feedbackMessage.className = 'text-sm font-semibold text-amber-800 mb-3';
+        feedbackMessage.innerHTML = `Jawaban yang benar adalah <strong>${questionObj.correct}</strong>. Mari kita pahami konsep rumusnya bersama agar soal berikutnya berhasil!`;
+        feedbackExplanation.textContent = questionObj.explanation;
+
+        document.getElementById('canvasStatusText').innerHTML =
+          `<span class="text-amber-600"><i class="fa-solid fa-shield-halved mr-1"></i> Jangan menyerah! Pelajari pembahasannya lalu lanjutkan petualangan!</span>`;
+
+        speakText('Belum tepat, tetap semangat! Perhatikan pembahasan rumusnya ya.');
+      }
+
+      document.getElementById('hudScore').textContent = studentState.score;
+      const btnNext = document.getElementById('btnNextQuestion');
+      if (studentState.currentIndex >= studentState.totalQuestions - 1) {
+        btnNext.innerHTML = `<span>Lihat Hasil Akhir & Kirim Nilai</span> <i class="fa-solid fa-flag-checkered"></i>`;
+      } else {
+        btnNext.innerHTML = `<span>Lanjutkan Petualangan</span> <i class="fa-solid fa-arrow-right"></i>`;
+      }
+    }
+
+    async function nextQuestion() {
+      playSoundEffect('click');
+      stopSpeech();
+      studentState.currentIndex++;
+
+      if (studentState.currentIndex >= studentState.totalQuestions) {
+        await finishQuizGame();
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    async function finishQuizGame() {
+      playSoundEffect('win');
+      const finalScore = Math.round((studentState.correctCount / studentState.totalQuestions) * 100);
+      let predicate = 'Perlu Bimbingan';
+      let note = 'Terus berlatih membaca rangkuman rumus Barisan dan Deret ya! Kamu pasti bisa lebih baik.';
+
+      if (finalScore >= 90) {
+        predicate = 'Sangat Baik (Istimewa)';
+        note = 'Luar biasa! Penguasaan konsep Barisan dan Deret Kelas XI kamu sangat matang. Pertahankan prestasimu!';
+      } else if (finalScore >= 75) {
+        predicate = 'Baik (Tuntas KKM)';
+        note = 'Bagus sekali! Kamu sudah melampaui batas ketuntasan. Tingkatkan ketelitian pada soal cerita HOTS.';
+      } else if (finalScore >= 60) {
+        predicate = 'Cukup';
+        note = 'Cukup baik! Coba ulangi lagi petualanganmu untuk memperdalam rumus deret geometri dan aritmetika.';
+      }
+
+      // Tampilkan di Halaman Hasil
+      document.getElementById('resName').textContent = studentState.name;
+      document.getElementById('resClass').textContent = studentState.className;
+      document.getElementById('resScore').textContent = finalScore;
+      document.getElementById('resCorrect').textContent = `${studentState.correctCount}/${studentState.totalQuestions}`;
+      document.getElementById('resPredicate').textContent = predicate;
+      document.getElementById('resTeacherNote').textContent = note;
+
+      switchView('result');
+      speakText(`Selamat ${studentState.name}! Petualangan selesai dengan nilai akhir ${finalScore}.`);
+
+      // Siapkan data untuk disimpan ke Cloud Firestore
+      const now = new Date();
+      const formattedTime = now.toLocaleDateString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const modeLabels = { adaptive: 'Adaptif Otomatis', easy: 'Dasar (Level 1)', hard: 'HOTS (Level 3)' };
+
+      const recordPayload = {
+        timestampMs: Date.now(),
+        timeString: formattedTime,
+        studentName: studentState.name,
+        studentClass: studentState.className,
+        themeName: THEME_META[studentState.theme].name,
+        difficulty: modeLabels[studentState.difficultyMode] || 'Adaptif',
+        correctCount: studentState.correctCount,
+        totalQuestions: studentState.totalQuestions,
+        score: finalScore,
+        predicate: predicate
+      };
+
+      if (typeof window.saveScoreToCloud === 'function') {
+        await window.saveScoreToCloud(recordPayload);
+      }
+    }
+
+    // =========================================================================
+    // 6. MESIN ANIMASI HTML5 CANVAS UNTUK 5 DUNIA PETUALANGAN
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let frameTick = 0;
+
+    function resizeGameCanvas() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    window.addEventListener('resize', resizeGameCanvas);
+
+    function animateGameWorld() {
+      frameTick += 0.05;
+      // Interpolasi halus pergerakan karakter
+      studentState.animProgress += (studentState.targetProgress - studentState.animProgress) * 0.08;
+      if (studentState.actionBounce > 0) {
+        studentState.actionBounce = Math.max(0, studentState.actionBounce - 0.04);
+      }
+
+      if (!document.getElementById('viewGame').classList.contains('hidden')) {
+        drawThemeScene(studentState.theme, studentState.animProgress, frameTick, studentState.actionBounce);
+      }
+      requestAnimationFrame(animateGameWorld);
+    }
+
+    function drawThemeScene(theme, progress, tick, bounce) {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      const jumpOffset = Math.sin(bounce * Math.PI) * 28;
+
+      if (theme === 'roblox') {
+        // --- TEMA 1: ROBLOX OBBY TOWER ---
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#38bdf8');
+        sky.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Awan bergerak
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        for (let i = 0; i < 4; i++) {
+          const cx = ((i * 260 + tick * 15) % (w + 120)) - 60;
+          ctx.beginPath();
+          ctx.arc(cx, 40 + (i % 2) * 20, 22, 0, Math.PI * 2);
+          ctx.arc(cx + 20, 40 + (i % 2) * 20, 28, 0, Math.PI * 2);
+          ctx.arc(cx + 42, 40 + (i % 2) * 20, 20, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Tangga Balok Obby Warna-warni
+        const steps = 10;
+        const blockColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+        const marginX = 50;
+        const usableW = w - marginX * 2;
+
+        for (let i = 0; i <= steps; i++) {
+          const bx = marginX + (usableW / steps) * i - 22;
+          const by = h - 35 - (i * ((h - 85) / steps));
+          ctx.fillStyle = blockColors[i % blockColors.length];
+          ctx.fillRect(bx, by, 44, 14);
+          ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+          ctx.strokeRect(bx, by, 44, 14);
+        }
+
+        // Bendera Mahkota di Puncak
+        const topX = marginX + usableW;
+        const topY = h - 35 - (h - 85);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(topX, topY - 18, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Avatar Kotak Roblox
+        const charX = marginX + usableW * progress;
+        const charY = (h - 35 - (progress * (h - 85))) - jumpOffset;
+
+        // Kaki
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(charX - 10, charY - 16, 8, 16);
+        ctx.fillRect(charX + 2, charY - 16, 8, 16);
+        // Badan
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(charX - 12, charY - 36, 24, 20);
+        // Kepala Kuning Roblox
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(charX - 9, charY - 52, 18, 16);
+        // Wajah tersenyum
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(charX - 5, charY - 47, 3, 3);
+        ctx.fillRect(charX + 2, charY - 47, 3, 3);
+        ctx.fillRect(charX - 4, charY - 41, 8, 2);
+      } 
+      else if (theme === 'minecraft') {
+        // --- TEMA 2: MINECRAFT TAMBANG BERLIAN ---
+        ctx.fillStyle = '#292524';
+        ctx.fillRect(0, 0, w, h);
+
+        // Lapisan Rumput Atas
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(0, 0, w, 24);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(0, 24, w, 18);
+
+        // Grid Batu Tambang
+        const tileSize = 32;
+        for (let gx = 0; gx < w; gx += tileSize) {
+          for (let gy = 42; gy < h; gy += tileSize) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.strokeRect(gx, gy, tileSize, tileSize);
+          }
+        }
+
+        // Jalur Terowongan yang sudah digali
+        const startX = 50;
+        const endX = w - 70;
+        const trackY = h - 75;
+        const currentX = startX + (endX - startX) * progress;
+
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(startX - 20, trackY - 35, (currentX - startX) + 55, 65);
+
+        // Blok Berlian di Ujung Kanan
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(endX + 10, trackY - 15, 36, 36);
+        ctx.fillStyle = '#cffafe';
+        ctx.fillRect(endX + 16, trackY - 9, 10, 10);
+        ctx.fillRect(endX + 28, trackY + 3, 10, 10);
+
+        // Karakter Steve Minecraft
+        const sx = currentX;
+        const sy = trackY + 25 - jumpOffset;
+        ctx.fillStyle = '#312e81';
+        ctx.fillRect(sx - 8, sy - 20, 16, 20);
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(sx - 10, sy - 42, 20, 22);
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(sx - 9, sy - 58, 18, 16);
+        // Beliung (Pickaxe)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(sx + 12, sy - 35);
+        ctx.lineTo(sx + 26, sy - 48 + Math.sin(tick * 6) * 5);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      } 
+      else if (theme === 'tugofwar') {
+        // --- TEMA 3: TARIK TAMBANG ---
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#fef3c7');
+        bg.addColorStop(1, '#bbf7d0');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Tanah Lapangan
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(0, h - 45, w, 45);
+
+        // Garis Tengah Kemenangan
+        const centerX = w / 2;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(centerX, h - 90);
+        ctx.lineTo(centerX, h - 10);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1;
+
+        // Posisi Tarikan (progress 0 -> tengah, progress 1 -> menang ke kiri)
+        const pullShift = progress * (w * 0.28);
+        const ropeY = h - 75;
+
+        // Tali Tambang
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(centerX - 160 - pullShift, ropeY);
+        ctx.lineTo(centerX + 160 - pullShift, ropeY);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+
+        // Pita Merah di Tali
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(centerX - 4 - pullShift, ropeY - 12, 8, 24);
+
+        // Tim Murid (Kiri - Biru)
+        for (let i = 0; i < 3; i++) {
+          const px = centerX - 65 - (i * 38) - pullShift;
+          const py = h - 45 - Math.abs(Math.sin(tick * 4 + i)) * 4;
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(px, py - 42, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(px - 8, py - 30, 16, 22);
+        }
+
+        // Tim Lawan (Kanan - Oranye)
+        for (let i = 0; i < 3; i++) {
+          const px = centerX + 65 + (i * 38) - pullShift;
+          const py = h - 45 - Math.abs(Math.cos(tick * 4 + i)) * 4;
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath();
+          ctx.arc(px, py - 42, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(px - 8, py - 30, 16, 22);
+        }
+
+        // Label Tim
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'bold 12px Plus Jakarta Sans';
+        ctx.fillText('TIM KAMU (JUARA)', 24, 30);
+        ctx.fillStyle = '#9a3412';
+        ctx.fillText('TIM TANTANGAN', w - 135, 30);
+      } 
+      else if (theme === 'panjatpinang') {
+        // --- TEMA 4: PANJAT PINANG ---
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#60a5fa');
+        sky.addColorStop(1, '#fef08a');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Rumput Bawah
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(0, h - 28, w, 28);
+
+        const poleX = w / 2;
+        const poleTop = 36;
+        const poleBottom = h - 28;
+
+        // Batang Pinang
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(poleX - 8, poleTop, 16, poleBottom - poleTop);
+
+        // Roda Hadiah di Puncak
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(poleX, poleTop, 28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+
+        // Hadiah Menggantung
+        const giftColors = ['#facc15', '#3b82f6', '#ec4899', '#10b981'];
+        for (let g = 0; g < 4; g++) {
+          const gx = poleX - 24 + g * 16;
+          ctx.fillStyle = giftColors[g];
+          ctx.fillRect(gx - 5, poleTop + 18, 10, 12);
+        }
+
+        // Pemanjat Pinang
+        const climbY = poleBottom - 15 - progress * (poleBottom - poleTop - 45) - jumpOffset * 0.5;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(poleX - 16, climbY - 24, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(poleX - 23, climbY - 14, 14, 20);
+        // Tangan memeluk tiang
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(poleX - 15, climbY - 10);
+        ctx.lineTo(poleX + 6, climbY - 14);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      } 
+      else if (theme === 'mario') {
+        // --- TEMA 5: SUPER MARIO KERAJAAN JAMUR ---
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(0, 0, w, h);
+
+        // Tanah Bata Bawah
+        ctx.fillStyle = '#c2410c';
+        ctx.fillRect(0, h - 36, w, 36);
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(0, h - 42, w, 6);
+
+        // Pipa Hijau & Blok Tanda Tanya
+        const startX = 45;
+        const endX = w - 65;
+        for (let i = 1; i <= 4; i++) {
+          const px = startX + ((endX - startX) / 5) * i;
+          // Pipa
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(px - 14, h - 72, 28, 30);
+          ctx.fillRect(px - 17, h - 78, 34, 8);
+          // Blok ?
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(px - 12, h - 145 + Math.sin(tick * 3 + i) * 3, 24, 24);
+          ctx.fillStyle = '#92400e';
+          ctx.font = 'bold 14px Fredoka';
+          ctx.fillText('?', px - 4, h - 128 + Math.sin(tick * 3 + i) * 3);
+        }
+
+        // Tiang Bendera Kastil di Kanan
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(endX, h - 165, 5, 123);
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(endX + 5, h - 165);
+        ctx.lineTo(endX + 35, h - 152);
+        ctx.lineTo(endX + 5, h - 139);
+        ctx.fill();
+
+        // Karakter Mario
+        const mx = startX + (endX - startX) * progress;
+        const my = h - 42 - jumpOffset;
+        // Badan & Topi Merah
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(mx - 10, my - 22, 20, 22);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(mx - 11, my - 34, 22, 12);
+        // Kepala & Topi
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(mx, my - 42, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(mx - 10, my - 52, 22, 6);
+      }
+    }
+
+    // =========================================================================
+    // 7. DASBOR GURU & EKSPOR LAPORAN (EXCEL, PDF, WORD)
+    // =========================================================================
+    function getFilteredRecords() {
+      const classFilter = document.getElementById('filterClassSelect').value;
+      const searchQuery = document.getElementById('searchStudentInput').value.trim().toLowerCase();
+
+      return (window.allQuizRecords || []).filter(rec => {
+        const matchClass = classFilter === 'ALL' || rec.studentClass === classFilter;
+        const matchName = !searchQuery || (rec.studentName || '').toLowerCase().includes(searchQuery);
+        return matchClass && matchName;
+      });
+    }
+
+    function renderDashboardTable() {
+      const records = getFilteredRecords();
+      const tbody = document.getElementById('dashboardTableBody');
+
+      // Hitung Statistik
+      const total = records.length;
+      const avg = total > 0 ? Math.round(records.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / total) : 0;
+      const max = total > 0 ? Math.max(...records.map(r => Number(r.score) || 0)) : 0;
+      const passCount = records.filter(r => (Number(r.score) || 0) >= 75).length;
+
+      document.getElementById('statTotalStudents').textContent = total;
+      document.getElementById('statAvgScore').textContent = avg;
+      document.getElementById('statMaxScore').textContent = max;
+      document.getElementById('statPassCount').textContent = `${passCount} Murid`;
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-10 text-center text-slate-400 font-medium">
+              <i class="fa-solid fa-folder-open text-2xl mb-2 block text-slate-300"></i>
+              Belum ada data hasil kuis murid yang tercatat. Ajak murid untuk mulai bermain!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records.map((rec, idx) => {
+        const scoreVal = Number(rec.score) || 0;
+        const badgeColor = scoreVal >= 75
+          ? 'bg-emerald-100 text-emerald-700'
+          : (scoreVal >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700');
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${rec.timeString || '-'}</td>
+            <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(rec.studentName)}</td>
+            <td class="py-3 px-4 font-semibold text-blue-700 whitespace-nowrap">${escapeHtml(rec.studentClass)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(rec.themeName || '-')}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(rec.difficulty || '-')}</td>
+            <td class="py-3 px-4 text-center font-bold text-slate-700">${rec.correctCount}/${rec.totalQuestions}</td>
+            <td class="py-3 px-4 text-center font-display font-bold text-base text-slate-900">${scoreVal}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap ${badgeColor}">
+                ${escapeHtml(rec.predicate || '-')}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- EKSPOR 1: EXCEL (.xlsx) ---
+    function exportToExcel() {
+      const records = getFilteredRecords();
+      if (records.length === 0) {
+        showToast('Tidak ada data nilai untuk diunduh ke Excel.', 'warning');
+        return;
+      }
+      playSoundEffect('click');
+
+      const rows = records.map((r, idx) => ({
+        'No': idx + 1,
+        'Waktu Selesai': r.timeString || '-',
+        'Nama Lengkap Murid': r.studentName,
+        'Kelas': r.studentClass,
+        'Kategori Permainan': r.themeName,
+        'Tingkat Kesulitan': r.difficulty,
+        'Jawaban Benar': `${r.correctCount} dari ${r.totalQuestions}`,
+        'Nilai Akhir': Number(r.score) || 0,
+        'Predikat': r.predicate
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Nilai Matematika XI');
+      XLSX.writeFile(workbook, 'Rekap_Nilai_Matematika_XI_Ibu_Emi.xlsx');
+      showToast('Laporan Excel berhasil diunduh!', 'success');
+    }
+
+    // --- EKSPOR 2: PDF (.pdf) ---
+    function exportToPDF() {
+      const records = getFilteredRecords();
+      if (records.length === 0) {
+        showToast('Tidak ada data nilai untuk diunduh ke PDF.', 'warning');
+        return;
+      }
+      playSoundEffect('click');
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('landscape');
+
+      // Kop Laporan Guru
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('LAPORAN REKAPITULASI NILAI KUIS INTERAKTIF MATEMATIKA', 14, 18);
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Materi: Barisan dan Deret (SMA Kelas XI) | Guru Mata Pelajaran: Emi, S.Pd., Gr.', 14, 25);
+      doc.text(`Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}`, 14, 31);
+
+      const tableData = records.map((r, idx) => [
+        idx + 1,
+        r.timeString || '-',
+        r.studentName,
+        r.studentClass,
+        r.themeName,
+        `${r.correctCount}/${r.totalQuestions}`,
+        r.score,
+        r.predicate
+      ]);
+
+      doc.autoTable({
+        startY: 37,
+        head: [['No', 'Waktu', 'Nama Murid', 'Kelas', 'Dunia Game', 'Benar', 'Nilai', 'Predikat']],
+        body: tableData,
+        theme: 'grid',
+        headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+        styles: { fontSize: 9, cellPadding: 3 }
+      });
+
+      doc.save('Laporan_Nilai_Matematika_XI_Ibu_Emi.pdf');
+      showToast('Laporan PDF berhasil diunduh!', 'success');
+    }
+
+    // --- EKSPOR 3: WORD (.doc) ---
+    function exportToWord() {
+      const records = getFilteredRecords();
+      if (records.length === 0) {
+        showToast('Tidak ada data nilai untuk diunduh ke Word.', 'warning');
+        return;
+      }
+      playSoundEffect('click');
+
+      const tableRowsHtml = records.map((r, idx) => `
+        <tr>
+          <td style="border:1px solid #333; padding:6px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #333; padding:6px;">${escapeHtml(r.timeString || '-')}</td>
+          <td style="border:1px solid #333; padding:6px;"><strong>${escapeHtml(r.studentName)}</strong></td>
+          <td style="border:1px solid #333; padding:6px; text-align:center;">${escapeHtml(r.studentClass)}</td>
+          <td style="border:1px solid #333; padding:6px;">${escapeHtml(r.themeName)}</td>
+          <td style="border:1px solid #333; padding:6px; text-align:center;">${r.correctCount}/${r.totalQuestions}</td>
+          <td style="border:1px solid #333; padding:6px; text-align:center;"><strong>${r.score}</strong></td>
+          <td style="border:1px solid #333; padding:6px;">${escapeHtml(r.predicate)}</td>
+        </tr>
+      `).join('');
+
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Laporan Nilai Matematika Kelas XI</title></head>
+        <body style="font-family: Arial, sans-serif;">
+          <h2 style="text-align:center; margin-bottom:4px;">LAPORAN HASIL EVALUASI KUIS INTERAKTIF MATEMATIKA</h2>
+          <h3 style="text-align:center; margin-top:0; color:#1d4ed8;">Materi: Barisan dan Deret — SMA Kelas XI</h3>
+          <p><strong>Guru Mata Pelajaran:</strong> Emi, S.Pd., Gr.<br/>
+          <strong>Tanggal Unduh:</strong> ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
+          <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:12px;">
+            <thead>
+              <tr style="background-color:#dbeafe;">
+                <th style="border:1px solid #333; padding:8px;">No</th>
+                <th style="border:1px solid #333; padding:8px;">Waktu</th>
+                <th style="border:1px solid #333; padding:8px;">Nama Murid</th>
+                <th style="border:1px solid #333; padding:8px;">Kelas</th>
+                <th style="border:1px solid #333; padding:8px;">Kategori Game</th>
+                <th style="border:1px solid #333; padding:8px;">Benar</th>
+                <th style="border:1px solid #333; padding:8px;">Nilai</th>
+                <th style="border:1px solid #333; padding:8px;">Predikat</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+          <br/><br/>
+          <div style="text-align:right; margin-right:40px;">
+            <p>Guru Mata Pelajaran Matematika,</p>
+            <br/><br/><br/>
+            <p><strong><u>Emi, S.Pd., Gr.</u></strong></p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Laporan_Nilai_Matematika_XI_Ibu_Emi.doc';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Laporan Word (.doc) berhasil diunduh!', 'success');
+    }
+
+    // Mulai loop animasi Canvas saat halaman selesai dimuat
+    window.onload = function() {
+      resizeGameCanvas();
+      animateGameWorld();
+    };
+  </script>
+</body>
+</html>
